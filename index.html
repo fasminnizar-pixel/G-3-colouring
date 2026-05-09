@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph 3-Coloring — BCS 309 Final Project | Nizar, Fasmin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #0a0c10;
+  --surface: #111318;
+  --surface2: #181c24;
+  --surface3: #1e2330;
+  --border: #2a3042;
+  --border2: #374157;
+  --text: #e8eaf0;
+  --text2: #9aa3b8;
+  --text3: #5a6480;
+  --accent: #4f9cf9;
+  --accent2: #7c5cfc;
+  --green: #3ddc84;
+  --red: #ff5f7e;
+  --yellow: #ffd166;
+  --c1: #e05252;   /* color 1 – red */
+  --c2: #52ace0;   /* color 2 – blue */
+  --c3: #52e08a;   /* color 3 – green */
+  --uncolored: #3a4055;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #0d111a 0%, #111928 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+.logo span { color: var(--accent); }
+.header-meta { font-family: var(--mono); font-size: 11px; color: var(--text3); text-align: right; }
+
+/* ── NAV TABS ── */
+.tab-nav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 32px;
+  overflow-x: auto;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 14px 20px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── TAB PANELS ── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── MAIN LAYOUT ── */
+.main-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 100px);
+}
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  max-height: calc(100vh - 100px);
+}
+.canvas-area {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 10px 14px;
+  background: var(--surface3);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text2);
+}
+.card-body { padding: 14px; }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  transition: all .15s;
+  background: var(--surface3);
+  color: var(--text);
+}
+.btn:hover { background: var(--border2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #3a88e8; }
+.btn.success { background: var(--green); border-color: var(--green); color: #000; }
+.btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── CONTROLS ── */
+select, input[type=text], input[type=number] {
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  width: 100%;
+  outline: none;
+}
+select:focus, input:focus { border-color: var(--accent); }
+label { font-size: 12px; color: var(--text2); font-weight: 600; display: block; margin-bottom: 4px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+  background: none;
+  border: none;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+/* ── SVG CANVAS ── */
+#graph-svg {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%;
+  cursor: crosshair;
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+}
+.status-dot.running { background: var(--yellow); animation: pulse 1s infinite; }
+.status-dot.done { background: var(--green); }
+.status-dot.fail { background: var(--red); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.stat-item { display: flex; gap: 6px; align-items: center; }
+.stat-label { color: var(--text3); }
+.stat-val { color: var(--accent); font-weight: 700; }
+
+/* ── PSEUDOCODE ── */
+.pseudocode {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.9;
+}
+.pc-line {
+  padding: 1px 6px;
+  border-radius: 3px;
+  transition: background .15s;
+  display: block;
+}
+.pc-line.active {
+  background: rgba(79,156,249,.18);
+  color: var(--accent);
+}
+.pc-indent-1 { padding-left: 22px; }
+.pc-indent-2 { padding-left: 44px; }
+.pc-indent-3 { padding-left: 66px; }
+.pc-kw { color: var(--accent2); font-weight: 600; }
+.pc-fn { color: var(--green); }
+.pc-comment { color: var(--text3); font-style: italic; }
+.pc-num { color: var(--yellow); }
+
+/* ── STEP BOX ── */
+.step-box {
+  background: var(--surface3);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  min-height: 48px;
+}
+.step-box strong { color: var(--text); }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
+.legend-dot { width: 14px; height: 14px; border-radius: 50%; }
+
+/* ── COMPARE GRID ── */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.compare-panel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.compare-header {
+  padding: 10px 14px;
+  background: var(--surface3);
+  font-size: 12px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── CHART ── */
+#growth-canvas {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* ── PROOF SECTION ── */
+.proof-layout { padding: 28px 32px; max-width: 900px; margin: 0 auto; }
+.proof-section { margin-bottom: 28px; }
+.proof-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.proof-subtitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 10px;
+  margin-top: 18px;
+}
+.proof-body {
+  color: var(--text2);
+  line-height: 1.75;
+  font-size: 13.5px;
+}
+.proof-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin: 12px 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.proof-box.green { border-left-color: var(--green); }
+.proof-box.yellow { border-left-color: var(--yellow); }
+.gadget-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: var(--mono);
+  margin: 12px 0;
+}
+.gadget-table th {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  color: var(--text2);
+  font-weight: 700;
+  text-align: left;
+}
+.gadget-table td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  color: var(--text);
+}
+.gadget-table tr:nth-child(even) td { background: var(--surface2); }
+
+/* ── COLLAPSIBLE ── */
+.collapsible-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 16px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  transition: background .15s;
+}
+.collapsible-btn:hover { background: var(--surface3); }
+.collapsible-btn .arrow { transition: transform .25s; }
+.collapsible-btn.open .arrow { transform: rotate(180deg); }
+.collapsible-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s ease;
+}
+.collapsible-content.open { max-height: 2000px; }
+.collapsible-inner { padding: 16px; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.badge.blue { background: rgba(79,156,249,.15); border-color: var(--accent); color: var(--accent); }
+.badge.green { background: rgba(61,220,132,.15); border-color: var(--green); color: var(--green); }
+.badge.red { background: rgba(255,95,126,.15); border-color: var(--red); color: var(--red); }
+.badge.purple { background: rgba(124,92,252,.15); border-color: var(--accent2); color: var(--accent2); }
+
+/* ── REDUCTION SVG ── */
+#reduction-svg {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* ── ALGO TABS ── */
+.algo-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+.algo-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text3);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.algo-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── MODE TOGGLE ── */
+.mode-toggle {
+  display: flex;
+  gap: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mode-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.mode-btn.active { background: var(--accent); color: #fff; }
+
+/* ── INTERACTION HINT ── */
+.hint-bar {
+  background: rgba(79,156,249,.08);
+  border: 1px solid rgba(79,156,249,.2);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--accent);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── COMPARISON TABLE ── */
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.cmp-table th {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  font-weight: 700;
+  color: var(--text2);
+  text-align: left;
+}
+.cmp-table td {
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.tag { font-family: var(--mono); font-size: 11px; color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Graph <span>3-Coloring</span></div>
+  <div class="header-meta">
+    BCS 309 — Algorithms I &nbsp;|&nbsp; Spring 2025–26<br>
+    Nizar, Fasmin &nbsp;·&nbsp; ID 20230003378
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('intro')">📘 What is 3-Coloring?</button>
+  <button class="tab-btn" onclick="switchTab('visualizer')">🎨 Visualizer</button>
+  <button class="tab-btn" onclick="switchTab('compare')">⚖️ Comparison Mode</button>
+  <button class="tab-btn" onclick="switchTab('proof')">📐 NP-Completeness Proof</button>
+  <button class="tab-btn" onclick="switchTab('complexity')">📊 Complexity & Growth</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════ INTRO / WHAT IS 3-COLORING -->
+<div id="tab-intro" class="tab-panel active">
+  <div class="proof-layout">
+
+    <!-- Hero -->
+    <div style="background:linear-gradient(135deg,#111928 0%,#1a2240 100%);border:1px solid var(--border);border-radius:14px;padding:28px 32px;margin-bottom:24px;">
+      <div style="font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px;">
+        Graph <span style="color:var(--accent)">3-Coloring</span>
+      </div>
+      <div style="color:var(--text2);font-size:14px;line-height:1.8;max-width:680px;">
+        An interactive tool for exploring the Graph 3-Coloring problem — one of the most famous
+        NP-complete problems in computer science. Built for BCS 309 Algorithms I · Spring 2025–26.
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <span class="badge purple">NP-Complete</span>
+        <span class="badge blue">3 Algorithms</span>
+        <span class="badge green">Interactive</span>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text3);padding:2px 0;align-self:center;">Nizar, Fasmin · 20230003378</span>
+      </div>
+    </div>
+
+    <!-- What is the problem -->
+    <div class="proof-section">
+      <div class="proof-subtitle" style="margin-top:0;font-size:17px;">What is the Graph 3-Coloring Problem?</div>
+      <div class="proof-body">
+        Imagine you have a map with many countries. You want to color it so that no two neighbouring
+        countries share the same color. The famous <strong>Four Color Theorem</strong> says you never need
+        more than 4 colors for any map. But what about just <strong>3 colors</strong>? That question
+        is at the heart of this problem.
+      </div>
+      <div class="proof-box" style="margin-top:12px;">
+        <strong>Formal definition:</strong><br><br>
+        Given an undirected graph G = (V, E) where V is a set of vertices and E is a set of edges,
+        the Graph 3-Coloring problem asks:<br><br>
+        <em>"Can we assign each vertex one of 3 colors — say Red, Blue, or Green — such that
+        no two vertices connected by an edge share the same color?"</em><br><br>
+        This is a <strong>decision problem</strong> — the answer is simply YES or NO.
+      </div>
+    </div>
+
+    <!-- Decision problem boxes -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;">
+      <div class="proof-box green" style="margin:0;">
+        <strong>YES instance — Triangle K₃</strong><br>
+        3 vertices, each connected to the other two.<br>
+        Assign vertex 0 = Red, vertex 1 = Blue, vertex 2 = Green.<br>
+        Every edge connects two <em>different</em> colors. ✅<br>
+        → The graph IS 3-colorable.
+      </div>
+      <div class="proof-box" style="margin:0;border-left-color:var(--red);">
+        <strong>NO instance — Complete graph K₄</strong><br>
+        4 vertices, every pair connected.<br>
+        No matter how you try, two connected vertices always end up with the same color. ❌<br>
+        → The graph is NOT 3-colorable. It needs 4 colors.
+      </div>
+    </div>
+
+    <!-- Key concept: the rule -->
+    <div class="proof-section" style="margin-top:20px;">
+      <div class="proof-subtitle">The One Rule</div>
+      <div class="proof-body">
+        The entire problem comes down to one simple rule:
+      </div>
+      <div style="background:var(--surface2);border:2px solid var(--accent);border-radius:10px;padding:16px 20px;margin:10px 0;text-align:center;font-size:16px;font-weight:700;letter-spacing:0.2px;">
+        No two vertices connected by an edge may share the same color.
+      </div>
+      <div class="proof-body">
+        An edge represents a <strong>conflict</strong> — two things that cannot be the same.
+        In exam scheduling, two exams sharing a student conflict (can't run at the same time).
+        In register allocation, two variables used at the same time conflict (can't share a register).
+        The graph models all the conflicts, and coloring solves the assignment problem.
+      </div>
+    </div>
+
+    <!-- Chromatic number -->
+    <div class="proof-section">
+      <div class="proof-subtitle">Chromatic Number χ(G)</div>
+      <div class="proof-body">
+        The <strong>chromatic number χ(G)</strong> is the minimum number of colors needed to legally
+        color a graph. The 3-Coloring problem asks specifically: is χ(G) ≤ 3?
+      </div>
+      <table class="gadget-table" style="margin-top:10px;">
+        <tr><th>Graph</th><th>χ(G)</th><th>3-Colorable?</th><th>Why</th></tr>
+        <tr><td>Triangle K₃</td><td>3</td><td style="color:var(--green);">YES ✓</td><td>All 3 vertices mutually connected — each needs a unique color</td></tr>
+        <tr><td>Complete K₄</td><td>4</td><td style="color:var(--red);">NO ✗</td><td>4 mutually connected vertices need 4 different colors</td></tr>
+        <tr><td>5-Cycle C₅</td><td>3</td><td style="color:var(--green);">YES ✓</td><td>Odd cycles always need exactly 3 colors</td></tr>
+        <tr><td>Bipartite graph</td><td>2</td><td style="color:var(--green);">YES ✓</td><td>Two sides — alternate 2 colors; 3rd color never needed</td></tr>
+        <tr><td>Petersen Graph</td><td>3</td><td style="color:var(--green);">YES ✓</td><td>Famous graph — exactly 3-colorable</td></tr>
+      </table>
+    </div>
+
+    <!-- Why is it hard -->
+    <div class="proof-section">
+      <div class="proof-subtitle">Why is This Problem Hard?</div>
+      <div class="proof-body">
+        You might think: just try all combinations until one works. The problem is that the number
+        of combinations explodes exponentially. For a graph with n vertices and 3 colors, there are
+        <strong>3ⁿ possible assignments</strong>. For n = 30 that is over 200 trillion combinations.
+        No computer can check all of them in reasonable time.
+      </div>
+      <div class="proof-box" style="margin:10px 0;">
+        <strong>Note:</strong> 2-Coloring (can we color with just 2 colors?) is <em>easy</em> — solvable
+        in O(n + m) time using BFS. The jump from 2 colors to 3 colors takes the problem from
+        <strong>polynomial time (easy)</strong> to <strong>NP-complete (hard)</strong>. This is one
+        of the most striking examples of how a small change in a problem makes it dramatically harder.
+      </div>
+      <div class="proof-body">
+        This is why 3-Coloring is <strong>NP-complete</strong> — there is no known algorithm that
+        solves it efficiently for all graphs. This tool demonstrates three different approaches:
+        Greedy (fast but not always correct), Backtracking (always correct but slow), and
+        Brute-Force (exhaustive — checks every possibility).
+      </div>
+    </div>
+
+    <!-- Real world -->
+    <div class="proof-section">
+      <div class="proof-subtitle">Real-World Applications</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
+        <div class="proof-box" style="margin:0;">
+          <strong>💻 Compiler Register Allocation</strong><br>
+          Variables in a program = vertices. Two variables that are "live" at the same time = edge.
+          Colors = CPU registers. 3-Coloring tells the compiler if 3 registers are enough.
+        </div>
+        <div class="proof-box" style="margin:0;">
+          <strong>📅 Exam Scheduling</strong><br>
+          Exams = vertices. Two exams with a shared student = edge.
+          Colors = time slots. 3-Coloring asks: can all exams fit in 3 time slots?
+        </div>
+        <div class="proof-box" style="margin:0;">
+          <strong>📡 Frequency Assignment</strong><br>
+          Radio towers = vertices. Towers close enough to interfere = edge.
+          Colors = frequencies. 3-Coloring minimizes the frequencies needed.
+        </div>
+        <div class="proof-box" style="margin:0;">
+          <strong>🗺️ Map Coloring</strong><br>
+          Countries/regions = vertices. Shared border = edge.
+          Colors = map colors. The classic Four Color problem is a graph coloring problem.
+        </div>
+      </div>
+    </div>
+
+    <!-- How to use -->
+    <div class="proof-section">
+      <div class="proof-subtitle">How to Use This Tool</div>
+      <div class="proof-box green">
+        <strong>Step 1 — Visualizer tab:</strong> Load a preset graph (Triangle, K₄, Petersen, etc.)
+        or draw your own. Select an algorithm (Greedy, Backtracking, or Brute-Force), then press
+        ▶ Play to watch it run step by step. The pseudocode highlights as each line executes.<br><br>
+        <strong>Step 2 — Comparison Mode tab:</strong> Run Greedy and Backtracking on the same graph
+        at the same time and compare their results directly.<br><br>
+        <strong>Step 3 — NP-Completeness Proof tab:</strong> Read the complete formal proof that
+        3-Coloring is NP-complete, including all three gadgets of the 3-SAT reduction.<br><br>
+        <strong>Step 4 — Complexity & Growth tab:</strong> See growth curves comparing O(3ⁿ) vs O(n+m).<br><br>
+        <strong>Try first:</strong> Go to the Visualizer tab → select "Triangle K₃" → press ▶ Play
+        with Greedy selected. Watch it assign Red, Blue, Green to the three vertices. Then try K₄
+        and watch Brute-Force prove it cannot be 3-colored.
+      </div>
+    </div>
+
+    <div style="margin-top:20px;text-align:center;">
+      <button class="btn primary" onclick="document.querySelector('.tab-btn:nth-child(2)').click()" style="padding:12px 28px;font-size:14px;">
+        Go to Visualizer →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ VISUALIZER -->
+<div id="tab-visualizer" class="tab-panel">
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Algorithm selector -->
+      <div class="card">
+        <div class="card-header">Algorithm</div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="algo-tabs">
+            <button class="algo-tab active" id="algoTab-greedy" onclick="selectAlgo('greedy')">Greedy</button>
+            <button class="algo-tab" id="algoTab-backtrack" onclick="selectAlgo('backtrack')">Backtracking</button>
+            <button class="algo-tab" id="algoTab-brute" onclick="selectAlgo('brute')">Brute-Force</button>
+          </div>
+          <div id="algo-desc" style="font-size:11px;color:var(--text3);padding:6px 0;">
+            Assigns each vertex the smallest-indexed color not used by any already-colored neighbor.
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset / Custom -->
+      <div class="card">
+        <div class="card-header">Graph Input</div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-group">
+            <label>Preset Examples</label>
+            <select id="presetSelect" onchange="loadPreset(this.value)">
+              <option value="">-- choose preset --</option>
+              <option value="triangle">Triangle (K₃) — 3-colorable ✓</option>
+              <option value="k4">Complete K₄ — needs 4 colors ✗</option>
+              <option value="cycle5">5-Cycle C₅ — 3-colorable ✓</option>
+              <option value="petersen">Petersen Graph — 3-colorable ✓</option>
+              <option value="bipartite">Bipartite K₂,₃ — 2-colorable ✓</option>
+              <option value="wheel5">Wheel W₄ — 3-colorable ✓</option>
+              <option value="greedy-bad">Greedy Counterexample (7 vertices — natural=4 colors, degree-first=3)</option>
+            </select>
+          </div>
+          <div class="hint-bar">
+            💡 Click canvas to add vertices. Click two vertices to add/remove an edge. Drag to move.
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" onclick="addVertexMode()">+ Vertex</button>
+            <button class="btn" onclick="addEdgeMode()">+ Edge</button>
+            <button class="btn danger" onclick="clearGraph()">Clear</button>
+          </div>
+          <div class="form-group">
+            <label>Edge list (e.g. 0-1,1-2,2-0)</label>
+            <input type="text" id="edgeInput" placeholder="0-1,1-2,2-0">
+          </div>
+          <div class="form-group">
+            <label>Vertices (count)</label>
+            <input type="number" id="vertexCount" placeholder="3" min="2" max="20" value="3">
+          </div>
+          <button class="btn primary" onclick="loadFromText()">Build Graph</button>
+        </div>
+      </div>
+
+      <!-- Playback -->
+      <div class="card">
+        <div class="card-header">Playback</div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-group">
+            <label>Speed: <span id="speedLabel">500ms</span></label>
+            <input type="range" id="speedSlider" min="50" max="1500" value="500" step="50" oninput="updateSpeed(this.value)">
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="btnPlay" onclick="playAlgo()">▶ Play</button>
+            <button class="btn" id="btnPause" onclick="pauseAlgo()" disabled>⏸ Pause</button>
+            <button class="btn" id="btnStep" onclick="stepAlgo()">⏭ Step</button>
+            <button class="btn danger" onclick="resetAlgo()">↺ Reset</button>
+          </div>
+          <div class="status-bar">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText" style="color:var(--text2);">Ready</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Step:</span>
+            <span class="stat-val" id="stepCount">0</span>
+            <span class="stat-label" style="margin-left:10px;">Colors used:</span>
+            <span class="stat-val" id="colorsUsed">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Assignments:</span>
+            <span class="stat-val" id="assignCount">0</span>
+            <span class="stat-label" style="margin-left:10px;">Backtracks:</span>
+            <span class="stat-val" id="backtrackCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vertex ordering -->
+      <div class="card">
+        <div class="card-header">Vertex Ordering (Greedy)</div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="mode-toggle" id="orderToggle">
+            <button class="mode-btn active" onclick="setOrder('natural')">Natural</button>
+            <button class="mode-btn" onclick="setOrder('degree')">By Degree</button>
+            <button class="mode-btn" onclick="setOrder('random')">Random</button>
+          </div>
+          <div id="order-note" style="font-size:11px;color:var(--text3);">Vertices colored in their natural (id) order.</div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="card">
+        <div class="card-header">Color Legend</div>
+        <div class="card-body">
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--c1)"></div>Color 1</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--c2)"></div>Color 2</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--c3)"></div>Color 3</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--uncolored)"></div>Uncolored</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--yellow);border:2px solid #fff"></div>Active</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+
+    <!-- CANVAS + PSEUDOCODE -->
+    <div class="canvas-area">
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;flex:1;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <svg id="graph-svg" height="420" viewBox="0 0 700 420"></svg>
+          <div class="step-box" id="stepBox">
+            Load a preset or draw a graph, then press ▶ Play to begin.
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card" style="flex:1;">
+            <div class="card-header">Pseudocode</div>
+            <div class="card-body" style="padding:10px;">
+              <div class="pseudocode" id="pseudocode"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ COMPARISON MODE -->
+<div id="tab-compare" class="tab-panel">
+  <div style="padding:24px;">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+      <span style="font-size:18px;font-weight:800;">Side-by-Side Comparison</span>
+      <div class="form-group" style="flex-direction:row;gap:8px;align-items:center;">
+        <label style="margin:0;">Graph:</label>
+        <select id="comparePreset" onchange="loadComparePreset(this.value)" style="width:220px;">
+          <option value="triangle">Triangle K₃</option>
+          <option value="k4">Complete K₄</option>
+          <option value="cycle5">5-Cycle C₅</option>
+          <option value="petersen">Petersen Graph</option>
+          <option value="greedy-bad">Greedy Counterexample (7 vertices — natural=4 colors, degree-first=3)</option>
+          <option value="wheel5">Wheel W₅</option>
+        </select>
+      </div>
+      <button class="btn primary" onclick="runComparison()">▶ Run Both</button>
+      <button class="btn" onclick="resetComparison()">↺ Reset</button>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-panel">
+        <div class="compare-header" style="border-left:3px solid var(--c2);">
+          🟩 Greedy Coloring &nbsp;<span class="badge blue">Heuristic</span>
+        </div>
+        <div style="padding:12px;">
+          <svg id="compare-svg-greedy" width="100%" height="280" viewBox="0 0 400 280"
+               style="background:var(--surface3);border-radius:8px;border:1px solid var(--border);"></svg>
+          <div id="compare-stats-greedy" style="margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--text2);">—</div>
+        </div>
+      </div>
+      <div class="compare-panel">
+        <div class="compare-header" style="border-left:3px solid var(--c1);">
+          🔴 Backtracking (Exact) &nbsp;<span class="badge purple">Exact</span>
+        </div>
+        <div style="padding:12px;">
+          <svg id="compare-svg-backtrack" width="100%" height="280" viewBox="0 0 400 280"
+               style="background:var(--surface3);border-radius:8px;border:1px solid var(--border);"></svg>
+          <div id="compare-stats-backtrack" style="margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--text2);">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;" id="compare-analysis"></div>
+
+    <!-- Counterexample explainer -->
+    <div class="card" style="margin-top:20px;">
+      <div class="card-header">Why Greedy Can Fail — Counterexample Analysis</div>
+      <div class="card-body">
+        <p style="color:var(--text2);font-size:13px;line-height:1.75;">
+          The <strong>Greedy Counterexample</strong> graph above is 3-colorable, yet greedy (natural order)
+          uses 4 colors. This demonstrates that vertex ordering fundamentally affects greedy performance:
+        </p>
+        <table class="cmp-table" style="margin-top:12px;">
+          <tr>
+            <th>Property</th><th>Greedy (Natural)</th><th>Greedy (Degree-first)</th><th>Backtracking</th>
+          </tr>
+          <tr><td>Colors used</td><td style="color:var(--red);">4 (suboptimal)</td><td style="color:var(--yellow);">3</td><td style="color:var(--green);">3 (optimal)</td></tr>
+          <tr><td>Time complexity</td><td>O(n + m)</td><td>O((n+m) log n)</td><td>O(k<sup>n</sup>)</td></tr>
+          <tr><td>Optimal?</td><td>No</td><td>Sometimes</td><td>Yes</td></tr>
+          <tr><td>Finds 3-coloring?</td><td>Not always</td><td>Often yes</td><td>Always (if exists)</td></tr>
+        </table>
+        <div class="proof-box" style="margin-top:12px;">
+          <strong>CLO-3 — Paradigm: Greedy &nbsp;|&nbsp; Approximation Analysis</strong><br><br>
+          Greedy coloring is a <em>greedy paradigm</em> algorithm: it makes the locally optimal
+          irrevocable choice (smallest free color) at each step without any backtracking.<br><br>
+          <strong>Upper bound — Δ+1 colors:</strong><br>
+          When vertex v is colored, it has at most deg(v) ≤ Δ already-colored neighbors,
+          which use at most Δ distinct colors. So at least one color in {1,…,Δ+1} is always free.
+          Therefore greedy never uses more than <strong>Δ+1</strong> colors. ∎<br><br>
+          <strong>Tightness:</strong> On a complete graph Kₙ, Δ = n−1, greedy uses n colors, and χ(Kₙ) = n — ratio = 1 (optimal here).
+          On adversarial graphs (e.g. crown graphs), greedy/χ can reach n/2, so there is no fixed constant ratio.<br><br>
+          <strong>Effect of vertex ordering:</strong> Degree-first (Welsh–Powell) orders vertices by decreasing degree.
+          High-degree vertices are colored early when fewer neighbor colors are committed, reducing conflicts.
+          Random ordering varies per run. Natural ordering gives no guarantee — the counterexample above proves this.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ PROOF SECTION -->
+<div id="tab-proof" class="tab-panel">
+  <div class="proof-layout">
+    <div class="proof-section">
+      <div class="proof-title">NP-Completeness of Graph 3-Coloring</div>
+      <p class="proof-body">
+        We prove that <strong>3-Coloring</strong> is NP-complete by showing (1) it lies in NP,
+        and (2) 3-SAT ≤<sub>p</sub> 3-Coloring via a polynomial-time reduction.
+      </p>
+    </div>
+
+    <!-- Collapsible: Problem definition -->
+    <button class="collapsible-btn open" onclick="toggleCollapsible(this)">
+      Problem Definition <span class="arrow">▾</span>
+    </button>
+    <div class="collapsible-content open">
+      <div class="collapsible-inner">
+        <div class="proof-box">
+          <strong>Instance:</strong> An undirected graph G = (V, E).<br>
+          <strong>Question:</strong> Can we assign each vertex one of 3 colors so that no two adjacent vertices share the same color?<br><br>
+          <strong>YES-instance:</strong> A triangle K₃ (3 vertices, 3 edges forming a cycle) — assign each vertex a distinct color.<br>
+          <strong>NO-instance:</strong> K₄ (complete graph on 4 vertices) — any 3-coloring leaves two adjacent vertices with the same color.
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible: In NP -->
+    <button class="collapsible-btn open" onclick="toggleCollapsible(this)" style="margin-top:8px;">
+      Step 1: 3-Coloring ∈ NP <span class="arrow">▾</span>
+    </button>
+    <div class="collapsible-content open">
+      <div class="collapsible-inner">
+        <div class="proof-subtitle">Certificate</div>
+        <div class="proof-body">
+          A certificate is a function c : V → {1, 2, 3} assigning each vertex a color index.
+          The certificate has size O(n) — one entry per vertex.
+        </div>
+        <div class="proof-subtitle">Verifier</div>
+        <div class="pseudocode" style="margin:10px 0;">
+          <span class="pc-line"><span class="pc-kw">Verify</span>(G, c):</span>
+          <span class="pc-line pc-indent-1"><span class="pc-kw">if</span> |c| ≠ |V|: <span class="pc-kw">reject</span></span>
+          <span class="pc-line pc-indent-1"><span class="pc-kw">if</span> any c(v) ∉ {<span class="pc-num">1,2,3</span>}: <span class="pc-kw">reject</span></span>
+          <span class="pc-line pc-indent-1"><span class="pc-kw">for each</span> edge (u,v) ∈ E:</span>
+          <span class="pc-line pc-indent-2"><span class="pc-kw">if</span> c(u) = c(v): <span class="pc-kw">reject</span></span>
+          <span class="pc-line pc-indent-1"><span class="pc-kw">accept</span></span>
+        </div>
+        <div class="proof-body">
+          The verifier checks all |E| edges in O(n + m) ⊆ O(n²) time — polynomial in the input size.
+          Therefore <strong>3-Coloring ∈ NP</strong>. ∎
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible: Reduction -->
+    <button class="collapsible-btn open" onclick="toggleCollapsible(this)" style="margin-top:8px;">
+      Step 2: 3-SAT ≤ₚ 3-Coloring (Reduction Construction) <span class="arrow">▾</span>
+    </button>
+    <div class="collapsible-content open">
+      <div class="collapsible-inner">
+        <div class="proof-subtitle">Source Problem: 3-SAT</div>
+        <div class="proof-body">
+          Given a 3-CNF formula φ with n variables x₁,…,xₙ and m clauses C₁,…,Cₘ
+          (each clause has exactly 3 literals), we construct a graph G(φ) that is
+          3-colorable if and only if φ is satisfiable.
+        </div>
+
+        <div class="proof-subtitle">Gadget 1: Truth-Setting Triangle</div>
+        <div class="proof-box green">
+          Add three special vertices: <strong>T</strong> (True), <strong>F</strong> (False), <strong>B</strong> (Base),
+          connected in a triangle T–F–B. In any valid 3-coloring, these three vertices receive
+          distinct colors. WLOG fix the colors: color(T) = RED, color(F) = BLUE, color(B) = GREEN.
+          All other gadgets are constrained by this triangle.
+        </div>
+
+        <div class="proof-subtitle">Gadget 2: Variable Gadgets</div>
+        <div class="proof-box">
+          For each variable xᵢ, add two vertices <strong>xᵢ</strong> and <strong>¬xᵢ</strong>.
+          Connect them to each other (so they get different colors) and both to <strong>B</strong>
+          (so neither can be GREEN). Therefore xᵢ and ¬xᵢ receive colors RED or BLUE — corresponding
+          to TRUE or FALSE respectively.
+        </div>
+
+        <div class="proof-subtitle">Gadget 3: Clause Gadgets (OR-gadget)</div>
+        <div class="proof-body">
+          For each clause Cⱼ = (ℓ₁ ∨ ℓ₂ ∨ ℓ₃), we build a 6-vertex binary OR-gadget
+          (the standard Sipser/CLRS construction) that forces at least one literal to be TRUE.
+        </div>
+        <div class="proof-box yellow">
+          <strong>OR-gadget — precise construction (per clause Cⱼ = ℓ₁ ∨ ℓ₂ ∨ ℓ₃):</strong><br><br>
+          Introduce <strong>4 fresh internal vertices: a, b, c, out</strong> (5 total per gadget counting the shared output).
+          <em>Note: vertex d listed in some presentations is not part of this construction — the standard gadget uses exactly a, b, c, out.</em><br><br>
+          <strong>Internal edges (triangle on a–b–c):</strong><br>
+          &nbsp;• a – b &nbsp; (a and b must differ)<br>
+          &nbsp;• b – c &nbsp; (b and c must differ)<br>
+          &nbsp;• a – c &nbsp; (a and c must differ — making a–b–c a triangle)<br><br>
+          <strong>Literal input edges:</strong><br>
+          &nbsp;• a – ℓ₁ &nbsp; (a must differ from literal vertex ℓ₁)<br>
+          &nbsp;• b – ℓ₂ &nbsp; (b must differ from literal vertex ℓ₂)<br>
+          &nbsp;• c – ℓ₃ &nbsp; (c must differ from literal vertex ℓ₃)<br><br>
+          <strong>Output vertex edges:</strong><br>
+          &nbsp;• c – out, &nbsp; out – F, &nbsp; out – B<br>
+          &nbsp;&nbsp; (out is connected to F and B, so out must be RED in any valid 3-coloring)<br><br>
+          <strong>Why it works:</strong> Since <em>out</em> is adjacent to F (BLUE) and B (GREEN), <em>out</em> must be RED.
+          Since <em>out</em> is also adjacent to <em>c</em>, we need c ≠ RED, i.e. c ∈ {BLUE, GREEN}.
+          Now a–b–c is a triangle and a is constrained by ℓ₁, b by ℓ₂, c by ℓ₃:<br>
+          &nbsp;• If ℓ₁=RED (TRUE): a ≠ RED → a ∈ {BLUE,GREEN}. This frees the triangle to satisfy c ≠ RED.<br>
+          &nbsp;• If ℓ₂=RED (TRUE): similarly b is freed, allowing c ≠ RED.<br>
+          &nbsp;• If ℓ₃=RED (TRUE): c ≠ ℓ₃ = RED → c ∈ {BLUE,GREEN} directly satisfied.<br>
+          &nbsp;• If all three are BLUE (FALSE): a=BLUE, b=BLUE, c=BLUE for the triangle — but then a–b is a conflict. No valid 3-coloring exists for the gadget.<br><br>
+          Therefore: <strong>the gadget is 3-colorable ↔ at least one of {ℓ₁, ℓ₂, ℓ₃} has color RED (= TRUE)</strong>. ∎
+        </div>
+        <div class="proof-body" style="margin-top:8px;">
+          <strong>Worked example:</strong> Clause (x₁ ∨ ¬x₂ ∨ x₃). Suppose x₁=TRUE (RED), x₂=TRUE so ¬x₂=FALSE (BLUE), x₃=FALSE (BLUE).<br>
+          Literal vertices: ℓ₁=RED, ℓ₂=BLUE, ℓ₃=BLUE.<br>
+          In the OR-gadget: a≠ℓ₁=RED so a∈{BLUE,GREEN}; b≠ℓ₂=BLUE so b∈{RED,GREEN}; c≠ℓ₃=BLUE so c∈{RED,GREEN}.<br>
+          a–b–c is a triangle: pick a=GREEN, b=RED, c=BLUE — but c must ≠ BLUE (=ℓ₃). Try a=BLUE, b=RED, c=GREEN ✓ (c≠BLUE satisfied).<br>
+          Then out≠c=GREEN, out≠F=BLUE, out≠B=GREEN → out=RED. Valid! Clause satisfied because ℓ₁=RED (x₁=TRUE).
+        </div>
+
+        <div class="proof-subtitle">Summary of Construction</div>
+        <table class="gadget-table">
+          <tr><th>Gadget</th><th>Vertices added</th><th>Edges added</th><th>Purpose</th></tr>
+          <tr><td>Truth triangle</td><td>3 (T, F, B)</td><td>3</td><td>Establishes color semantics</td></tr>
+          <tr><td>Variable (×n)</td><td>2n</td><td>2n + 2n = 4n</td><td>Encodes variable assignment</td></tr>
+          <tr><td>Clause OR-gadget (×m)</td><td>4m</td><td>O(m)</td><td>Enforces clause satisfaction</td></tr>
+          <tr><td><strong>Total</strong></td><td><strong>O(n+m)</strong></td><td><strong>O(n+m)</strong></td><td>Polynomial size</td></tr>
+        </table>
+
+        <div class="proof-subtitle">Polynomial-Time Bound</div>
+        <div class="proof-body">
+          The construction creates O(n + m) vertices and O(n + m) edges. Building the graph
+          takes O(n + m) time — polynomial in the input size of φ. ∎
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible: Correctness -->
+    <button class="collapsible-btn open" onclick="toggleCollapsible(this)" style="margin-top:8px;">
+      Step 3: Correctness Proof (Both Directions) <span class="arrow">▾</span>
+    </button>
+    <div class="collapsible-content open">
+      <div class="collapsible-inner">
+        <div class="proof-subtitle">(⇒) Forward: φ satisfiable → G(φ) is 3-colorable</div>
+        <div class="proof-body">
+          Assume φ has a satisfying assignment σ. Color the truth triangle: T=RED, F=BLUE, B=GREEN.
+          For each variable xᵢ: if σ(xᵢ)=TRUE, color xᵢ=RED and ¬xᵢ=BLUE; else color xᵢ=BLUE and ¬xᵢ=RED.
+          This is valid because xᵢ–¬xᵢ get different colors, and neither gets GREEN (due to edges to B).
+          For each clause Cⱼ: since σ satisfies Cⱼ, at least one literal is TRUE (color RED).
+          The OR-gadget for Cⱼ can be legally 3-colored whenever at least one input literal is RED.
+          Therefore G(φ) admits a valid 3-coloring. ∎
+        </div>
+
+        <div class="proof-subtitle">(⇐) Backward: G(φ) 3-colorable → φ is satisfiable</div>
+        <div class="proof-body">
+          Assume G(φ) has a valid 3-coloring c. WLOG rename colors so c(T)=RED, c(F)=BLUE, c(B)=GREEN
+          (any permutation works by symmetry of colors). For each variable xᵢ: since xᵢ and ¬xᵢ are connected
+          to B (so they are not GREEN) and to each other (so they differ), exactly one of {xᵢ, ¬xᵢ} is RED.
+          Define σ(xᵢ)=TRUE iff c(xᵢ)=RED.
+          For each clause Cⱼ: the OR-gadget is 3-colorable only if at least one literal vertex is RED
+          (by the gadget's structure). By our assignment, a literal is RED iff it is TRUE under σ.
+          Therefore at least one literal in Cⱼ is TRUE under σ, so σ satisfies every clause.
+          Hence σ satisfies φ. ∎
+        </div>
+
+        <div class="proof-box green" style="margin-top:12px;">
+          <strong>Conclusion:</strong> Since 3-Coloring ∈ NP and 3-SAT ≤ₚ 3-Coloring,
+          and since 3-SAT is NP-complete (Cook–Levin), we conclude that
+          <strong>3-Coloring is NP-complete</strong>. ∎
+        </div>
+      </div>
+    </div>
+
+    <!-- Reduction Visualization -->
+    <div style="margin-top:16px;">
+      <div class="proof-subtitle" style="margin-top:0;">Interactive Reduction Diagram</div>
+      <svg id="reduction-svg" height="320" viewBox="0 0 860 320"></svg>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ COMPLEXITY -->
+<div id="tab-complexity" class="tab-panel">
+  <div style="padding:28px;max-width:900px;margin:0 auto;">
+    <div class="proof-title" style="margin-bottom:16px;">Complexity Analysis & Growth Curves</div>
+
+    <div class="compare-grid" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-header">Brute-Force</div>
+        <div class="card-body">
+          <p style="color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:10px;">
+            Try all 3<sup>n</sup> assignments of colors {1,2,3} to n vertices. For each, verify all m edges in O(m) time.
+          </p>
+          <div class="proof-box">
+            T(n,m) = O(3<sup>n</sup> · m)&nbsp;&nbsp; Space: O(n)
+          </div>
+          <p style="color:var(--text3);font-size:12px;margin-top:8px;">
+            Derived: there are exactly 3<sup>n</sup> candidate colorings.
+            Each requires checking all C(n,2) ≤ m edges.
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Greedy Coloring</div>
+        <div class="card-body">
+          <p style="color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:10px;">
+            Process vertices in order. For each vertex, scan its neighbors' colors and assign the smallest unused color.
+          </p>
+          <div class="proof-box green">
+            T(n,m) = O(n + m)&nbsp;&nbsp; Space: O(n)
+          </div>
+          <p style="color:var(--text3);font-size:12px;margin-top:8px;">
+            Each vertex is processed once; each edge is examined at most twice.
+            Approximation ratio: at most Δ+1 colors (Δ = max degree).
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="compare-grid" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-header">Backtracking (Exact)</div>
+        <div class="card-body">
+          <p style="color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:10px;">
+            Assign colors one vertex at a time. Backtrack when a conflict is detected.
+            Uses forward-checking to prune dead branches early.
+          </p>
+          <div class="proof-box">
+            T(n,m) = O(3<sup>n</sup>)&nbsp; worst case&nbsp;&nbsp; Space: O(n)
+          </div>
+          <p style="color:var(--text3);font-size:12px;margin-top:8px;">
+            In practice much faster due to pruning. Returns optimal (chromatic number).
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Comparison Summary</div>
+        <div class="card-body">
+          <table class="cmp-table">
+            <tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Optimal?</th></tr>
+            <tr><td>Brute-Force</td><td>O(3ⁿ·m)</td><td>O(n)</td><td>Yes</td></tr>
+            <tr><td>Backtracking</td><td>O(3ⁿ) worst</td><td>O(n)</td><td>Yes</td></tr>
+            <tr><td>Greedy</td><td>O(n+m)</td><td>O(n)</td><td>No</td></tr>
+          </table>
+          <div style="margin-top:10px;font-size:12px;color:var(--text3);">
+            3-Coloring is NP-complete, so no poly-time exact algorithm is known unless P = NP.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Growth Curve: Operations vs Graph Size</div>
+      <div class="card-body">
+        <canvas id="growth-canvas" width="820" height="320"></canvas>
+        <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;">
+          <span class="badge red">Brute-Force: O(3ⁿ)</span>
+          <span class="badge blue">Backtracking: O(3ⁿ) worst</span>
+          <span class="badge green">Greedy: O(n+m)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+// ═══════════════════════════════════════════════════════ STATE
+let graph = { vertices: [], edges: [] };
+let colorAssignment = {};
+let algoSteps = [];
+let currentStep = -1;
+let playInterval = null;
+let animSpeed = 500;
+let currentAlgo = 'greedy';
+let vertexOrder = 'natural';
+let interactionMode = 'none'; // 'vertex' | 'edge' | 'drag'
+let edgeTempV1 = null;
+let dragVertex = null;
+let dragOffX = 0, dragOffY = 0;
+let stepCountVal = 0;
+let assignCountVal = 0;
+let backtrackCountVal = 0;
+
+const COLORS = ['', '#e05252', '#52ace0', '#52e08a'];
+const COLOR_NAMES = ['', 'Red', 'Blue', 'Green'];
+
+// ═══════════════════════════════════════════════════════ PRESETS
+const PRESETS = {
+  triangle: {
+    vertices: [{id:0,x:350,y:120},{id:1,x:220,y:320},{id:2,x:480,y:320}],
+    edges: [[0,1],[1,2],[0,2]]
+  },
+  k4: {
+    vertices: [{id:0,x:350,y:80},{id:1,x:180,y:260},{id:2,x:350,y:360},{id:3,x:520,y:260}],
+    edges: [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]
+  },
+  cycle5: {
+    vertices: Array.from({length:5},(_,i)=>({id:i, x:350+170*Math.cos(i*2*Math.PI/5-Math.PI/2), y:210+170*Math.sin(i*2*Math.PI/5-Math.PI/2)})),
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,0]]
+  },
+  petersen: {
+    vertices: [
+      ...Array.from({length:5},(_,i)=>({id:i, x:350+150*Math.cos(i*2*Math.PI/5-Math.PI/2), y:210+150*Math.sin(i*2*Math.PI/5-Math.PI/2)})),
+      ...Array.from({length:5},(_,i)=>({id:i+5, x:350+70*Math.cos(i*2*Math.PI/5-Math.PI/2), y:210+70*Math.sin(i*2*Math.PI/5-Math.PI/2)}))
+    ],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[5,7],[7,9],[9,6],[6,8],[8,5],[0,5],[1,6],[2,7],[3,8],[4,9]]
+  },
+  bipartite: {
+    vertices: [{id:0,x:200,y:130},{id:1,x:200,y:270},{id:2,x:500,y:90},{id:3,x:500,y:210},{id:4,x:500,y:330}],
+    edges: [[0,2],[0,3],[0,4],[1,2],[1,3],[1,4]]
+  },
+  wheel5: {
+    // W4: center vertex + 4-cycle. χ=3 (even outer cycle). Verified 3-colorable.
+    vertices: [
+      {id:0,x:350,y:210},
+      {id:1,x:350,y:70},{id:2,x:490,y:210},{id:3,x:350,y:350},{id:4,x:210,y:210}
+    ],
+    edges: [[0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1]]
+  },
+  'greedy-bad': {
+    // Verified: natural order uses 4 colors, degree-first uses 3, chi(G)=3
+    // Vertex 4 is the hub (degree 5).
+    // Positions carefully chosen so NO three vertices share the same x-coordinate
+    // (previously v0,v4,v3 were all at x=350, making edges 0-3, 0-4, 3-4 overlap and hide each other)
+    vertices: [
+      {id:0,x:280,y:55},
+      {id:1,x:530,y:100},
+      {id:2,x:530,y:300},
+      {id:3,x:190,y:330},
+      {id:4,x:370,y:210},
+      {id:5,x:120,y:185},
+      {id:6,x:215,y:75}
+    ],
+    edges: [[0,3],[0,4],[0,5],[1,4],[2,3],[2,4],[2,6],[3,4],[4,6],[5,6]]
+  }
+};
+
+// ═══════════════════════════════════════════════════════ TAB SWITCHING
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='complexity') drawGrowthChart();
+  if(name==='proof') drawReductionDiagram();
+}
+
+// ═══════════════════════════════════════════════════════ COLLAPSIBLE
+function toggleCollapsible(btn) {
+  btn.classList.toggle('open');
+  const content = btn.nextElementSibling;
+  content.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════ GRAPH RENDERING
+function renderGraph(svgId='graph-svg', colors=colorAssignment, highlighted=-1) {
+  const svg = document.getElementById(svgId);
+  if(!svg) return;
+  const vb = svg.getAttribute('viewBox').split(' ').map(Number);
+  const W = vb[2], H = vb[3];
+  svg.innerHTML = '';
+
+  // Edges
+  for(const [a,b] of graph.edges) {
+    const va = graph.vertices[a], vb2 = graph.vertices[b];
+    if(!va||!vb2) continue;
+    const line = makeSVG('line',{
+      x1:va.x,y1:va.y,x2:vb2.x,y2:vb2.y,
+      stroke:'#3a4055',
+      'stroke-width':'2.5',
+      'stroke-linecap':'round'
+    });
+    svg.appendChild(line);
+  }
+
+  // Vertices
+  for(const v of graph.vertices) {
+    const c = colors[v.id];
+    const isActive = v.id === highlighted;
+    const fill = c ? COLORS[c] : (isActive ? '#ffd166' : '#3a4055');
+
+    const g = makeSVG('g',{cursor:'pointer'});
+    const circle = makeSVG('circle',{
+      cx:v.x, cy:v.y, r: isActive?20:16,
+      fill,
+      stroke: isActive ? '#fff' : (c?fill:'#5a6480'),
+      'stroke-width': isActive?3:1.5,
+      'filter': isActive?'url(#glow)':''
+    });
+    const text = makeSVG('text',{
+      x:v.x,y:v.y+1,
+      'text-anchor':'middle','dominant-baseline':'middle',
+      fill:'#fff','font-size':'11','font-family':'JetBrains Mono,monospace','font-weight':'700'
+    });
+    text.textContent = v.id;
+    const colorLabel = makeSVG('text',{
+      x:v.x,y:v.y+30,
+      'text-anchor':'middle','dominant-baseline':'middle',
+      fill: c?COLORS[c]:'#5a6480','font-size':'9','font-family':'JetBrains Mono,monospace'
+    });
+    colorLabel.textContent = c ? COLOR_NAMES[c] : '';
+    g.appendChild(circle);
+    g.appendChild(text);
+    g.appendChild(colorLabel);
+    svg.appendChild(g);
+
+    // drag handling
+    g.addEventListener('mousedown', e=>startDrag(e,v.id));
+  }
+
+  // SVG filter for glow
+  const defs = makeSVG('defs',{});
+  const filter = makeSVG('filter',{id:'glow'});
+  const feGaussian = makeSVG('feGaussianBlur',{'stdDeviation':'4','result':'coloredBlur'});
+  const feMerge = makeSVG('feMerge',{});
+  feMerge.appendChild(makeSVG('feMergeNode',{in:'coloredBlur'}));
+  feMerge.appendChild(makeSVG('feMergeNode',{in:'SourceGraphic'}));
+  filter.appendChild(feGaussian);
+  filter.appendChild(feMerge);
+  defs.appendChild(filter);
+  svg.insertBefore(defs, svg.firstChild);
+}
+
+function makeSVG(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+// ═══════════════════════════════════════════════════════ DRAG
+function startDrag(e, vid) {
+  if(interactionMode==='edge') {
+    handleEdgeClick(vid); return;
+  }
+  e.preventDefault();
+  dragVertex = vid;
+  const v = graph.vertices[vid];
+  const svg = document.getElementById('graph-svg');
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+  dragOffX = svgP.x - v.x;
+  dragOffY = svgP.y - v.y;
+}
+
+document.addEventListener('mousemove', e => {
+  if(dragVertex===null) return;
+  const svg = document.getElementById('graph-svg');
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const v = graph.vertices[dragVertex];
+  v.x = Math.max(20, Math.min(680, svgP.x - dragOffX));
+  v.y = Math.max(20, Math.min(400, svgP.y - dragOffY));
+  renderGraph();
+});
+
+document.addEventListener('mouseup', ()=>{ dragVertex=null; });
+
+// ═══════════════════════════════════════════════════════ GRAPH INTERACTION
+const svg = document.getElementById('graph-svg');
+svg.addEventListener('click', e => {
+  if(dragVertex!==null) return;
+  if(interactionMode==='vertex') {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const id = graph.vertices.length;
+    graph.vertices.push({id, x:svgP.x, y:svgP.y});
+    resetAlgo();
+    renderGraph();
+  }
+});
+
+function handleEdgeClick(vid) {
+  if(edgeTempV1===null) {
+    edgeTempV1=vid;
+    setStatus(`Select second vertex for edge (from ${vid})...`,'running');
+  } else {
+    if(edgeTempV1!==vid) {
+      const exists = graph.edges.some(([a,b])=>(a===edgeTempV1&&b===vid)||(a===vid&&b===edgeTempV1));
+      if(exists) {
+        graph.edges = graph.edges.filter(([a,b])=>!((a===edgeTempV1&&b===vid)||(a===vid&&b===edgeTempV1)));
+      } else {
+        graph.edges.push([edgeTempV1, vid]);
+      }
+      resetAlgo();
+      renderGraph();
+    }
+    edgeTempV1=null;
+    setStatus('Edge mode — click two vertices','');
+  }
+}
+
+function addVertexMode() {
+  interactionMode='vertex'; edgeTempV1=null;
+  setStatus('Vertex mode — click canvas to add vertex','running');
+  document.getElementById('graph-svg').style.cursor='crosshair';
+}
+function addEdgeMode() {
+  interactionMode='edge'; edgeTempV1=null;
+  setStatus('Edge mode — click two vertices to add/remove edge','running');
+  document.getElementById('graph-svg').style.cursor='pointer';
+}
+function clearGraph() {
+  graph={vertices:[],edges:[]};
+  colorAssignment={};
+  resetAlgo();
+  renderGraph();
+}
+
+// ═══════════════════════════════════════════════════════ PRESETS
+function loadPreset(name) {
+  if(!name||!PRESETS[name]) return;
+  const p = PRESETS[name];
+  graph = {
+    vertices: p.vertices.map(v=>({...v})),
+    edges: p.edges.map(e=>[...e])
+  };
+  interactionMode='none';
+  resetAlgo();
+  renderGraph();
+  document.getElementById('graph-svg').style.cursor='default';
+}
+
+function loadFromText() {
+  const n = parseInt(document.getElementById('vertexCount').value)||3;
+  const edgeStr = document.getElementById('edgeInput').value.trim();
+  const cx=350, cy=210, r=150;
+  graph.vertices = Array.from({length:n},(_,i)=>({
+    id:i,
+    x: cx + r*Math.cos(i*2*Math.PI/n - Math.PI/2),
+    y: cy + r*Math.sin(i*2*Math.PI/n - Math.PI/2)
+  }));
+  graph.edges = [];
+  if(edgeStr) {
+    for(const pair of edgeStr.split(',')) {
+      const [a,b] = pair.trim().split('-').map(Number);
+      if(!isNaN(a)&&!isNaN(b)&&a<n&&b<n) graph.edges.push([a,b]);
+    }
+  }
+  resetAlgo();
+  renderGraph();
+}
+
+// ═══════════════════════════════════════════════════════ PSEUDOCODE DEFINITIONS
+const PSEUDOCODES = {
+  greedy: [
+    {t:'<span class="pc-kw">function</span> GreedyColoring(G):',i:0},
+    {t:'  color[v] ← 0 for all v  <span class="pc-comment">// uncolored</span>',i:1,id:'init'},
+    {t:'  <span class="pc-kw">for each</span> vertex v <span class="pc-kw">in</span> ordering:',i:1,id:'loop'},
+    {t:'    forbidden ← { color[u] | u ∈ N(v), color[u] ≠ 0 }',i:2,id:'forbidden'},
+    {t:'    color[v] ← min{ c ∈ {<span class="pc-num">1,2,3</span>} | c ∉ forbidden }',i:2,id:'assign'},
+    {t:'    <span class="pc-kw">if</span> no such c exists: <span class="pc-kw">report</span> "needs >3 colors"',i:2,id:'fail'},
+    {t:'  <span class="pc-kw">return</span> color',i:1,id:'return'},
+  ],
+  backtrack: [
+    {t:'<span class="pc-kw">function</span> Backtrack(G, v, color):',i:0},
+    {t:'  <span class="pc-kw">if</span> v = n: <span class="pc-kw">return</span> color <span class="pc-comment">// all colored</span>',i:1,id:'base'},
+    {t:'  <span class="pc-kw">for</span> c ∈ {<span class="pc-num">1, 2, 3</span>}:',i:1,id:'trycolor'},
+    {t:'    <span class="pc-kw">if</span> consistent(G, v, c, color):',i:2,id:'check'},
+    {t:'      color[v] ← c',i:3,id:'assign'},
+    {t:'      result ← Backtrack(G, v+1, color)',i:3,id:'recurse'},
+    {t:'      <span class="pc-kw">if</span> result ≠ FAIL: <span class="pc-kw">return</span> result',i:3,id:'success'},
+    {t:'      color[v] ← 0 <span class="pc-comment">// backtrack</span>',i:3,id:'backtrack'},
+    {t:'  <span class="pc-kw">return</span> FAIL',i:1,id:'fail'},
+  ],
+  brute: [
+    {t:'<span class="pc-kw">function</span> BruteForce(G):',i:0},
+    {t:'  <span class="pc-kw">for each</span> assignment a ∈ {<span class="pc-num">1,2,3</span>}<super>n</super>:',i:1,id:'outer'},
+    {t:'    valid ← <span class="pc-num">true</span>',i:2,id:'valid'},
+    {t:'    <span class="pc-kw">for each</span> edge (u,v) ∈ E:',i:2,id:'inner'},
+    {t:'      <span class="pc-kw">if</span> a[u] = a[v]: valid ← <span class="pc-num">false</span>; <span class="pc-kw">break</span>',i:3,id:'check'},
+    {t:'    <span class="pc-kw">if</span> valid: <span class="pc-kw">return</span> a',i:2,id:'found'},
+    {t:'  <span class="pc-kw">return</span> "not 3-colorable"',i:1,id:'notfound'},
+  ]
+};
+
+function renderPseudocode(algoKey, activeId='') {
+  const pc = document.getElementById('pseudocode');
+  pc.innerHTML = '';
+  for(const line of PSEUDOCODES[algoKey]) {
+    const span = document.createElement('span');
+    span.className = 'pc-line' + (line.id&&line.id===activeId?' active':'');
+    span.innerHTML = line.t;
+    pc.appendChild(span);
+  }
+}
+
+// ═══════════════════════════════════════════════════════ ALGORITHM SELECTION
+const ALGO_DESCS = {
+  greedy: 'Assigns each vertex the smallest-indexed color not used by any already-colored neighbor. Fast (O(n+m)) but not always optimal.',
+  backtrack: 'Tries colors one vertex at a time; immediately backtracks on conflicts. Optimal and exact — always finds chromatic number.',
+  brute: 'Enumerates all 3ⁿ possible colorings, checking each. Exponential time O(3ⁿ·m) — correct baseline for small graphs.'
+};
+
+function selectAlgo(algo) {
+  currentAlgo = algo;
+  document.querySelectorAll('.algo-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('algoTab-'+algo).classList.add('active');
+  document.getElementById('algo-desc').textContent = ALGO_DESCS[algo];
+  resetAlgo();
+  renderPseudocode(algo);
+}
+
+// ═══════════════════════════════════════════════════════ STEP GENERATION
+function buildSteps() {
+  const n = graph.vertices.length;
+  if(n===0) return [];
+
+  let ordering = graph.vertices.map(v=>v.id);
+  if(vertexOrder==='degree') {
+    const deg = {};
+    for(const v of graph.vertices) deg[v.id]=0;
+    for(const [a,b] of graph.edges){deg[a]++;deg[b]++;}
+    ordering.sort((a,b)=>deg[b]-deg[a]);
+  } else if(vertexOrder==='random') {
+    for(let i=ordering.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [ordering[i],ordering[j]]=[ordering[j],ordering[i]];
+    }
+  }
+
+  if(currentAlgo==='greedy') return buildGreedySteps(ordering);
+  if(currentAlgo==='backtrack') return buildBacktrackSteps();
+  if(currentAlgo==='brute') return buildBruteSteps();
+  return [];
+}
+
+function buildGreedySteps(ordering) {
+  const steps = [];
+  const col = {};
+
+  // Compute degrees for display
+  const deg = {};
+  for(const v of graph.vertices) deg[v.id] = 0;
+  for(const [a,b] of graph.edges) { deg[a]++; deg[b]++; }
+
+  const orderLabel = vertexOrder==='degree'
+    ? `degree-first [${ordering.map(v=>v+'(d='+deg[v]+')').join(', ')}]`
+    : vertexOrder==='random'
+    ? `random order [${ordering.join(', ')}]`
+    : `natural order [${ordering.join(', ')}]`;
+
+  steps.push({type:'init',col:{},msg:`Greedy initialized. Processing in ${orderLabel}.`,pc:'init',active:-1});
+
+  for(const vid of ordering) {
+    const forbidden = new Set();
+    // Edge list stores vertex IDs directly (from presets) — compare against vid
+    for(const [a,b] of graph.edges) {
+      if(a===vid && col[b] !== undefined && col[b] !== 0) forbidden.add(col[b]);
+      if(b===vid && col[a] !== undefined && col[a] !== 0) forbidden.add(col[a]);
+    }
+    const forbidNames = [...forbidden].filter(Boolean).map(c=>COLOR_NAMES[c]).join(', ') || 'none';
+    steps.push({type:'forbidden',col:{...col},msg:`Vertex ${vid} (degree ${deg[vid]}): neighbors use {${forbidNames}}`,pc:'forbidden',active:vid});
+
+    let chosen = 0;
+    for(let c=1;c<=3;c++){ if(!forbidden.has(c)){chosen=c;break;} }
+    if(!chosen){
+      steps.push({type:'fail',col:{...col},msg:`❌ Vertex ${vid}: all 3 colors blocked by neighbors! Greedy needs a 4th color with ${vertexOrder} ordering.`,pc:'fail',active:vid});
+      break;
+    }
+    col[vid] = chosen;
+    steps.push({type:'assign',col:{...col},msg:`✅ Vertex ${vid} → ${COLOR_NAMES[chosen]}`,pc:'assign',active:vid});
+  }
+  const usedColors = new Set(Object.values(col).filter(c=>c>0));
+  if(steps[steps.length-1].type!=='fail')
+    steps.push({type:'done',col:{...col},msg:`✅ Done! Used ${usedColors.size} color(s) with ${vertexOrder} ordering. Vertex order was: ${ordering.join(' → ')}`,pc:'return',active:-1});
+  return steps;
+}
+
+function buildBacktrackSteps() {
+  const steps=[];
+  const n=graph.vertices.length;
+  const col=new Array(n).fill(0);
+  let backtracks=0, assignments=0;
+  steps.push({type:'init',col:{},msg:'Backtracking initialized.',pc:'base',active:-1,bt:0,asgn:0});
+
+  function consistent(v,c){
+    for(const [a,b] of graph.edges){
+      if(a===v&&col[b]===c) return false;
+      if(b===v&&col[a]===c) return false;
+    }
+    return true;
+  }
+
+  function backtrack(v){
+    if(v===n){
+      const snap={}; for(let i=0;i<n;i++) snap[graph.vertices[i].id]=col[i];
+      steps.push({type:'done',col:snap,msg:`✅ All vertices colored! Chromatic number ≤ 3.`,pc:'base',active:-1,bt:backtracks,asgn:assignments});
+      return true;
+    }
+    const vid=graph.vertices[v].id;
+    for(let c=1;c<=3;c++){
+      const snap={}; for(let i=0;i<n;i++) if(col[i]) snap[graph.vertices[i].id]=col[i];
+      steps.push({type:'try',col:{...snap},msg:`Vertex ${vid}: trying ${COLOR_NAMES[c]}…`,pc:'trycolor',active:vid,bt:backtracks,asgn:assignments});
+      if(consistent(v,c)){
+        col[v]=c; assignments++;
+        const snap2={}; for(let i=0;i<n;i++) if(col[i]) snap2[graph.vertices[i].id]=col[i];
+        steps.push({type:'assign',col:{...snap2},msg:`✅ Vertex ${vid} ← ${COLOR_NAMES[c]}`,pc:'assign',active:vid,bt:backtracks,asgn:assignments});
+        if(backtrack(v+1)) return true;
+        col[v]=0; backtracks++;
+        const snap3={}; for(let i=0;i<n;i++) if(col[i]) snap3[graph.vertices[i].id]=col[i];
+        steps.push({type:'backtrack',col:{...snap3},msg:`↩ Backtrack from vertex ${vid} (conflict downstream)`,pc:'backtrack',active:vid,bt:backtracks,asgn:assignments});
+      } else {
+        steps.push({type:'conflict',col:{...snap},msg:`❌ Conflict: vertex ${vid} with color ${COLOR_NAMES[c]}`,pc:'check',active:vid,bt:backtracks,asgn:assignments});
+      }
+    }
+    steps.push({type:'fail_v',col:{...{}},msg:`No color works for vertex ${vid}, backtracking`,pc:'fail',active:-1,bt:backtracks,asgn:assignments});
+    return false;
+  }
+
+  if(!backtrack(0)) {
+    steps.push({type:'no_sol',col:{},msg:'❌ Graph is NOT 3-colorable.',pc:'fail',active:-1,bt:backtracks,asgn:assignments});
+  }
+  return steps;
+}
+
+function buildBruteSteps(){
+  const n=graph.vertices.length;
+  const steps=[];
+  const vids=graph.vertices.map(v=>v.id);
+  const total=Math.pow(3,n);
+  // Show every attempt up to this limit; safe for n<=6 (729 max)
+  // For n=7 (2187) cap at 500 so animation stays reasonable
+  const SHOW_LIMIT = n<=5 ? total : n<=6 ? 200 : 150;
+  const HARD_LIMIT = n<=6 ? total : 500;
+
+  steps.push({
+    type:'init',col:{},
+    msg:`Brute-force: 3^${n} = ${total} possible assignments to try. Checking each one.`,
+    pc:'outer',active:-1
+  });
+
+  function* enumerate(idx, current){
+    if(idx===n){
+      const col={};
+      for(let i=0;i<n;i++) col[vids[i]]=current[i];
+      yield col; return;
+    }
+    for(let c=1;c<=3;c++){
+      current[idx]=c;
+      yield* enumerate(idx+1, current);
+    }
+  }
+
+  let tried=0;
+  let lastCol={};
+  for(const col of enumerate(0, new Array(n))){
+    tried++;
+    lastCol={...col};
+    if(tried>HARD_LIMIT){
+      steps.push({
+        type:'truncated',col:lastCol,
+        msg:`⚠️ Showing first ${HARD_LIMIT} of ${total} assignments. For n=${n} full brute-force is impractical — use Backtracking instead.`,
+        pc:'outer',active:-1
+      });
+      break;
+    }
+    let valid=true, conflictEdge=null;
+    for(const [a,b] of graph.edges){
+      if(col[a]===col[b]){valid=false;conflictEdge=[a,b];break;}
+    }
+    const colSnap={...col};
+    if(valid){
+      steps.push({type:'done',col:colSnap,msg:`✅ Found valid 3-coloring on attempt ${tried} of ${total}!`,pc:'found',active:-1});
+      return steps;
+    } else {
+      // Show every invalid attempt (up to SHOW_LIMIT) so animation keeps moving
+      if(tried<=SHOW_LIMIT){
+        // Compute the next assignment's colors for display in the message
+        const nextNum = tried; // 0-indexed next = tried (already incremented)
+        const nextCols = [];
+        let tmp = nextNum;
+        for(let i=n-1;i>=0;i--){nextCols[i]=(tmp%3)+1;tmp=Math.floor(tmp/3);}
+        const nextDesc = nextNum < total
+          ? ` → Next: [${nextCols.map((c,i)=>vids[i]+'='+COLOR_NAMES[c]).join(', ')}]`
+          : '';
+        steps.push({
+          type:'invalid',col:colSnap,
+          msg:`Attempt ${tried}/${total}: conflict — edge (${conflictEdge[0]},${conflictEdge[1]}) both have same color. Discarding entire assignment; moving to next complete assignment.${nextDesc}`,
+          pc:'check',active:-1
+        });
+      }
+    }
+  }
+  if(steps[steps.length-1].type!=='done'&&steps[steps.length-1].type!=='truncated')
+    steps.push({type:'no_sol',col:{},msg:`❌ No valid 3-coloring exists after all ${total} attempts. χ(G) > 3.`,pc:'notfound',active:-1});
+  return steps;
+}
+
+// ═══════════════════════════════════════════════════════ PLAYBACK CONTROL
+function playAlgo(){
+  if(algoSteps.length===0){
+    algoSteps=buildSteps();
+    currentStep=-1;
+  }
+  document.getElementById('btnPlay').disabled=true;
+  document.getElementById('btnPause').disabled=false;
+  setStatus('Running…','running');
+  playInterval=setInterval(()=>{
+    if(currentStep>=algoSteps.length-1){
+      clearInterval(playInterval); playInterval=null;
+      document.getElementById('btnPlay').disabled=false;
+      document.getElementById('btnPause').disabled=true;
+      setStatus('Complete','done');
+      return;
+    }
+    applyStep(currentStep+1);
+  }, animSpeed);
+}
+
+function pauseAlgo(){
+  clearInterval(playInterval); playInterval=null;
+  document.getElementById('btnPlay').disabled=false;
+  document.getElementById('btnPause').disabled=true;
+  setStatus('Paused','');
+}
+
+function stepAlgo(){
+  if(algoSteps.length===0){
+    algoSteps=buildSteps();
+    currentStep=-1;
+  }
+  if(currentStep<algoSteps.length-1) applyStep(currentStep+1);
+}
+
+function resetAlgo(){
+  clearInterval(playInterval); playInterval=null;
+  algoSteps=[]; currentStep=-1;
+  colorAssignment={};
+  stepCountVal=0; assignCountVal=0; backtrackCountVal=0;
+  document.getElementById('stepCount').textContent='0';
+  document.getElementById('colorsUsed').textContent='—';
+  document.getElementById('assignCount').textContent='0';
+  document.getElementById('backtrackCount').textContent='0';
+  document.getElementById('btnPlay').disabled=false;
+  document.getElementById('btnPause').disabled=true;
+  document.getElementById('stepBox').textContent='Ready. Press ▶ Play or ⏭ Step.';
+  setStatus('Ready','');
+  renderPseudocode(currentAlgo,'');
+  renderGraph();
+}
+
+function applyStep(idx){
+  currentStep=idx;
+  const s=algoSteps[idx];
+  colorAssignment={...s.col};
+  stepCountVal++;
+  document.getElementById('stepCount').textContent=stepCountVal;
+  if(s.asgn!==undefined) document.getElementById('assignCount').textContent=s.asgn;
+  if(s.bt!==undefined) document.getElementById('backtrackCount').textContent=s.bt;
+  const usedC=new Set(Object.values(s.col).filter(Boolean));
+  document.getElementById('colorsUsed').textContent=usedC.size||'—';
+  document.getElementById('stepBox').innerHTML=`<strong>Step ${stepCountVal}:</strong> ${s.msg}`;
+  renderPseudocode(currentAlgo, s.pc||'');
+  renderGraph('graph-svg', s.col, s.active);
+  if(s.type==='done'||s.type==='no_sol'){
+    setStatus(s.type==='done'?'Complete':'Not 3-colorable', s.type==='done'?'done':'fail');
+    clearInterval(playInterval); playInterval=null;
+    document.getElementById('btnPlay').disabled=false;
+    document.getElementById('btnPause').disabled=true;
+  }
+}
+
+function updateSpeed(v){
+  animSpeed=parseInt(v);
+  document.getElementById('speedLabel').textContent=v+'ms';
+  if(playInterval){pauseAlgo();playAlgo();}
+}
+
+function setStatus(msg, type){
+  const dot=document.getElementById('statusDot');
+  const txt=document.getElementById('statusText');
+  dot.className='status-dot'+(type?' '+type:'');
+  txt.textContent=msg;
+}
+
+function setOrder(ord){
+  vertexOrder=ord;
+  document.querySelectorAll('#orderToggle .mode-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  resetAlgo();
+  if(graph.vertices.length===0){
+    document.getElementById('order-note').textContent='Load a graph first to see the ordering.';
+    return;
+  }
+  let ordering=graph.vertices.map(v=>v.id);
+  const deg={};
+  for(const v of graph.vertices) deg[v.id]=0;
+  for(const [a,b] of graph.edges){deg[a]++;deg[b]++;}
+  if(ord==='degree'){
+    ordering.sort((a,b)=>deg[b]-deg[a]);
+    document.getElementById('order-note').textContent=
+      'Degree-first: '+ordering.map(v=>v+'(deg='+deg[v]+')').join(' → ')+'. Highest-degree colored first.';
+  } else if(ord==='random'){
+    for(let i=ordering.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [ordering[i],ordering[j]]=[ordering[j],ordering[i]];
+    }
+    document.getElementById('order-note').textContent=
+      'Random this run: '+ordering.join(' → ')+'. Press Reset + Play to re-randomize.';
+  } else {
+    document.getElementById('order-note').textContent=
+      'Natural order: '+ordering.join(' → ')+'. Colors by vertex ID — may not be optimal.';
+  }
+}
+
+// ═══════════════════════════════════════════════════════ COMPARISON MODE
+let compareGraph = null;
+
+function loadComparePreset(name){
+  if(!name||!PRESETS[name]) return;
+  const p=PRESETS[name];
+  compareGraph={
+    vertices:p.vertices.map(v=>({...v})),
+    edges:p.edges.map(e=>[...e])
+  };
+  renderCompareGraph('compare-svg-greedy',compareGraph,{});
+  renderCompareGraph('compare-svg-backtrack',compareGraph,{});
+  document.getElementById('compare-stats-greedy').textContent='—';
+  document.getElementById('compare-stats-backtrack').textContent='—';
+  document.getElementById('compare-analysis').innerHTML='';
+}
+
+function renderCompareGraph(svgId, g, colors){
+  const svg=document.getElementById(svgId);
+  svg.innerHTML='';
+  for(const [a,b] of g.edges){
+    const va=g.vertices[a],vb=g.vertices[b];
+    svg.appendChild(makeSVG('line',{x1:va.x*.55+10,y1:va.y*.62+10,x2:vb.x*.55+10,y2:vb.y*.62+10,stroke:'#3a4055','stroke-width':'2'}));
+  }
+  for(const v of g.vertices){
+    const cx=v.x*.55+10, cy=v.y*.62+10;
+    const c=colors[v.id];
+    svg.appendChild(makeSVG('circle',{cx,cy,r:13,fill:c?COLORS[c]:'#3a4055',stroke:c?COLORS[c]:'#5a6480','stroke-width':1.5}));
+    const t=makeSVG('text',{x:cx,y:cy+1,'text-anchor':'middle','dominant-baseline':'middle',fill:'#fff','font-size':'10','font-family':'JetBrains Mono,monospace','font-weight':'700'});
+    t.textContent=v.id;
+    svg.appendChild(t);
+  }
+}
+
+function runComparison(){
+  const name=document.getElementById('comparePreset').value;
+  if(!PRESETS[name]) return;
+  const p=PRESETS[name];
+  compareGraph={vertices:p.vertices.map(v=>({...v})),edges:p.edges.map(e=>[...e])};
+
+  // Greedy (natural order)
+  const savedGraph=graph;
+  graph=compareGraph;
+  const greedySteps=buildGreedyStepsCompare(compareGraph.vertices.map(v=>v.id));
+  const greedyLast=greedySteps[greedySteps.length-1];
+  const greedyColors=greedyLast.col;
+  const greedyUsed=new Set(Object.values(greedyColors).filter(Boolean)).size;
+  renderCompareGraph('compare-svg-greedy',compareGraph,greedyColors);
+  document.getElementById('compare-stats-greedy').innerHTML=
+    `Colors used: <strong style="color:${greedyLast.type==='fail'?'var(--red)':'var(--green)'}">
+    ${greedyLast.type==='fail'?'&gt;3 (failed)':greedyUsed}</strong> &nbsp;|&nbsp; Steps: ${greedySteps.length}`;
+
+  // Backtracking
+  const btSteps=buildBacktrackCompare(compareGraph);
+  const btLast=btSteps[btSteps.length-1];
+  const btColors=btLast.col;
+  const btUsed=new Set(Object.values(btColors).filter(Boolean)).size;
+  renderCompareGraph('compare-svg-backtrack',compareGraph,btColors);
+  document.getElementById('compare-stats-backtrack').innerHTML=
+    `Colors used: <strong style="color:var(--green)">${btLast.type==='done'?btUsed:'Not 3-colorable'}</strong> &nbsp;|&nbsp; Steps: ${btSteps.length}`;
+  graph=savedGraph;
+
+  // Analysis
+  const better = greedyUsed<=btUsed && greedyLast.type!=='fail';
+  document.getElementById('compare-analysis').innerHTML=`
+    <div class="proof-box ${better?'green':''}">
+      <strong>Analysis:</strong>
+      Greedy used <strong>${greedyLast.type==='fail'?'&gt;3':greedyUsed}</strong> colors in ${greedySteps.length} steps.
+      Backtracking (exact) used <strong>${btLast.type==='done'?btUsed:'N/A'}</strong> colors in ${btSteps.length} steps.
+      ${greedyLast.type==='fail'?'<br>⚠️ Greedy failed with natural ordering — try "Degree-first" ordering in the Visualizer tab.':''}
+      ${greedyUsed===btUsed&&greedyLast.type!=='fail'?'<br>✅ Both found optimal coloring — greedy was O(n+m) vs backtracking\'s deeper search.':''}
+    </div>`;
+}
+
+function buildGreedyStepsCompare(ordering){
+  const steps=[],col={};
+  steps.push({type:'init',col:{}});
+  for(const vid of ordering){
+    const forbidden=new Set();
+    for(const [a,b] of compareGraph.edges){
+      if(a===vid&&col[b]) forbidden.add(col[b]);
+      if(b===vid&&col[a]) forbidden.add(col[a]);
+    }
+    let chosen=0;
+    for(let c=1;c<=3;c++){if(!forbidden.has(c)){chosen=c;break;}}
+    if(!chosen){steps.push({type:'fail',col:{...col}});break;}
+    col[vid]=chosen;
+    steps.push({type:'assign',col:{...col}});
+  }
+  if(steps[steps.length-1].type!=='fail')
+    steps.push({type:'done',col:{...col}});
+  return steps;
+}
+
+function buildBacktrackCompare(g){
+  const steps=[],n=g.vertices.length,col=new Array(n).fill(0),vids=g.vertices.map(v=>v.id);
+  function consistent(v,c){
+    for(const [a,b] of g.edges){
+      if(a===v&&col[b]===c) return false;
+      if(b===v&&col[a]===c) return false;
+    }return true;
+  }
+  function bt(v){
+    if(v===n){const snap={};for(let i=0;i<n;i++)snap[vids[i]]=col[i];steps.push({type:'done',col:snap});return true;}
+    for(let c=1;c<=3;c++){
+      if(consistent(v,c)){
+        col[v]=c;
+        const snap={};for(let i=0;i<n;i++)if(col[i])snap[vids[i]]=col[i];
+        steps.push({type:'assign',col:{...snap}});
+        if(bt(v+1))return true;
+        col[v]=0;
+      }
+    }
+    return false;
+  }
+  if(!bt(0))steps.push({type:'no_sol',col:{}});
+  return steps;
+}
+
+function resetComparison(){
+  document.getElementById('compare-stats-greedy').textContent='—';
+  document.getElementById('compare-stats-backtrack').textContent='—';
+  document.getElementById('compare-analysis').innerHTML='';
+  const name=document.getElementById('comparePreset').value;
+  loadComparePreset(name);
+}
+
+// ═══════════════════════════════════════════════════════ GROWTH CHART
+function drawGrowthChart(){
+  const canvas=document.getElementById('growth-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const pad={top:30,right:30,bottom:50,left:70};
+  const cW=W-pad.left-pad.right, cH=H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#111318'; ctx.fillRect(0,0,W,H);
+
+  const ns=Array.from({length:12},(_,i)=>i+2);
+  const bruteVals=ns.map(n=>Math.min(Math.pow(3,n),1e12));
+  const greedyVals=ns.map(n=>n*3);
+  const btVals=ns.map(n=>Math.min(Math.pow(3,n)*.3,1e12));
+
+  const maxVal=bruteVals[bruteVals.length-1];
+  const logMax=Math.log10(maxVal)+1;
+
+  function xPos(i){return pad.left+i*(cW/(ns.length-1));}
+  function yPos(v){
+    const lv=v>0?Math.log10(v+1):0;
+    return pad.top+cH-(lv/logMax)*cH;
+  }
+
+  // Grid
+  ctx.strokeStyle='#2a3042'; ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.top+i*(cH/5);
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+cW,y);ctx.stroke();
+    const logv=logMax*(1-i/5);
+    ctx.fillStyle='#5a6480';ctx.font='10px JetBrains Mono';ctx.textAlign='right';
+    ctx.fillText('10^'+logv.toFixed(1), pad.left-6, y+4);
+  }
+  for(let i=0;i<ns.length;i++){
+    const x=xPos(i);
+    ctx.beginPath();ctx.moveTo(x,pad.top);ctx.lineTo(x,pad.top+cH);ctx.stroke();
+    ctx.fillStyle='#5a6480';ctx.textAlign='center';ctx.font='10px JetBrains Mono';
+    ctx.fillText('n='+ns[i], x, pad.top+cH+18);
+  }
+
+  // Axes
+  ctx.strokeStyle='#5a6480';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pad.left,pad.top);ctx.lineTo(pad.left,pad.top+cH);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pad.left,pad.top+cH);ctx.lineTo(pad.left+cW,pad.top+cH);ctx.stroke();
+
+  function drawLine(vals, color, label){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.5;
+    for(let i=0;i<ns.length;i++){
+      const x=xPos(i),y=yPos(vals[i]);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    for(let i=0;i<ns.length;i++){
+      ctx.beginPath();ctx.fillStyle=color;ctx.arc(xPos(i),yPos(vals[i]),4,0,2*Math.PI);ctx.fill();
+    }
+  }
+
+  drawLine(bruteVals,'#ff5f7e','Brute-Force O(3ⁿ·m)');
+  drawLine(btVals,'#7c5cfc','Backtracking O(3ⁿ)');
+  drawLine(greedyVals,'#3ddc84','Greedy O(n+m)');
+
+  // Legend
+  const legend=[['#ff5f7e','Brute-Force: O(3ⁿ·m)'],['#7c5cfc','Backtracking: O(3ⁿ) worst'],['#3ddc84','Greedy: O(n+m)']];
+  legend.forEach(([c,l],i)=>{
+    const lx=pad.left+10+i*220, ly=pad.top-16;
+    ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.moveTo(lx,ly);ctx.lineTo(lx+24,ly);ctx.stroke();
+    ctx.fillStyle=c;ctx.font='11px Syne,sans-serif';ctx.textAlign='left';ctx.fillText(l,lx+30,ly+4);
+  });
+
+  ctx.fillStyle='#5a6480';ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillText('Number of vertices (n)',pad.left+cW/2,H-8);
+  ctx.save();ctx.translate(14,pad.top+cH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('Operations (log scale)',0,0);ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════ REDUCTION DIAGRAM
+function drawReductionDiagram(){
+  const svg=document.getElementById('reduction-svg');
+  if(!svg) return;
+  svg.innerHTML='';
+  const W=860, H=320;
+
+  function box(x,y,w,h,fill,stroke,text,sub){
+    const g=makeSVG('g',{});
+    const rect=makeSVG('rect',{x,y,width:w,height:h,rx:8,fill,stroke,'stroke-width':'1.5'});
+    const t=makeSVG('text',{x:x+w/2,y:sub?y+h/2-8:y+h/2,'text-anchor':'middle','dominant-baseline':'middle',fill:'#fff','font-size':'12','font-family':'Syne,sans-serif','font-weight':'700'});
+    t.textContent=text;
+    g.appendChild(rect);g.appendChild(t);
+    if(sub){
+      const s=makeSVG('text',{x:x+w/2,y:y+h/2+10,'text-anchor':'middle','dominant-baseline':'middle',fill:'#9aa3b8','font-size':'10','font-family':'JetBrains Mono,monospace'});
+      s.textContent=sub;g.appendChild(s);
+    }
+    svg.appendChild(g);
+  }
+
+  function arrow(x1,y1,x2,y2,label){
+    const line=makeSVG('line',{x1,y1,x2,y2,stroke:'#4f9cf9','stroke-width':'2','marker-end':'url(#arrow)'});
+    svg.appendChild(line);
+    if(label){
+      const t=makeSVG('text',{x:(x1+x2)/2,y:(y1+y2)/2-8,'text-anchor':'middle',fill:'#4f9cf9','font-size':'10','font-family':'JetBrains Mono,monospace'});
+      t.textContent=label;svg.appendChild(t);
+    }
+  }
+
+  // Arrow marker
+  const defs=makeSVG('defs',{});
+  const marker=makeSVG('marker',{id:'arrow',markerWidth:'10',markerHeight:'7',refX:'9',refY:'3.5',orient:'auto'});
+  const poly=makeSVG('polygon',{points:'0 0, 10 3.5, 0 7',fill:'#4f9cf9'});
+  marker.appendChild(poly);defs.appendChild(marker);svg.insertBefore(defs,svg.firstChild);
+
+  // Title
+  const titleT=makeSVG('text',{x:430,y:22,'text-anchor':'middle',fill:'#e8eaf0','font-size':'13','font-family':'Syne,sans-serif','font-weight':'700'});
+  titleT.textContent='3-SAT ≤ₚ 3-Coloring: Reduction Overview';
+  svg.appendChild(titleT);
+
+  // 3-SAT box
+  box(30,50,160,100,'#1a2240','#4f9cf9','3-SAT Formula φ','n vars, m clauses');
+  // Truth gadget
+  box(250,40,160,55,'#1a2f1a','#3ddc84','Truth Triangle','T – F – B');
+  // Variable gadgets
+  box(250,115,160,55,'#1a2f1a','#3ddc84','Variable Gadgets','xᵢ and ¬xᵢ (×n)');
+  // Clause gadgets
+  box(250,190,160,55,'#2a1a1a','#e05252','Clause OR-Gadgets','5 vertices/clause (×m)');
+  // G(phi) box
+  box(480,100,160,100,'#1a1a2f','#7c5cfc','Graph G(φ)','O(n+m) vertices & edges');
+  // Yes/No
+  box(700,60,120,50,'#0a1f0a','#3ddc84','3-COLORABLE','YES → SAT');
+  box(700,160,120,50,'#1f0a0a','#ff5f7e','NOT 3-COLORABLE','NO → UNSAT');
+
+  arrow(190,100,250,68,'Construction');
+  arrow(190,100,250,143,'');
+  arrow(190,100,250,218,'');
+  arrow(410,100,480,150,'f(φ)=G(φ)');
+  arrow(640,130,700,85,'');
+  arrow(640,150,700,185,'');
+
+  // Labels
+  [['O(n+m)',550,210],['poly-time',554,222]].forEach(([t,x,y])=>{
+    const tx=makeSVG('text',{x,y,'text-anchor':'middle',fill:'#ffd166','font-size':'9','font-family':'JetBrains Mono,monospace'});
+    tx.textContent=t;svg.appendChild(tx);
+  });
+}
+
+// ═══════════════════════════════════════════════════════ INIT
+loadPreset('triangle');
+renderPseudocode('greedy','');
+loadComparePreset('triangle');
+
+// Init proof tab elements when first loaded
+document.getElementById('tab-proof').addEventListener('transitionend', drawReductionDiagram);
+</script>
+</body>
+</html>
